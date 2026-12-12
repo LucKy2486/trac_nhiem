@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ôn tập trắc nghiệm PHP</title>
+<meta name="description" content="Làm bài trắc nghiệm PHP & MySQL: đảo đề, xem đáp án từng câu, nộp bài và xem lời giải thích chi tiết.">
+<style>
+:root{
+  --bg:#f4f5fa; --card:#ffffff; --text:#1b2033; --muted:#667085; --line:#e3e6ef;
+  --accent:#4f46e5; --accent-2:#eef0ff; --accent-text:#ffffff;
+  --ok:#15803d; --ok-bg:#e7f6ec; --bad:#dc2626; --bad-bg:#fdecec;
+  --peek:#b45309; --peek-bg:#fff4e0; --code-bg:#0f172a; --code-text:#e2e8f0;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.05);
+  --top-h:64px;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#0e1220; --card:#171c2e; --text:#e8ebf5; --muted:#98a2b8; --line:#2a3150;
+  --accent:#818cf8; --accent-2:#222a4d; --accent-text:#0e1220;
+  --ok:#4ade80; --ok-bg:#12301f; --bad:#f87171; --bad-bg:#3a1a1d;
+  --peek:#fbbf24; --peek-bg:#3a2d10; --code-bg:#0a0e1a; --code-text:#e2e8f0;
+  --shadow:none; color-scheme:dark;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1220; --card:#171c2e; --text:#e8ebf5; --muted:#98a2b8; --line:#2a3150;
+    --accent:#818cf8; --accent-2:#222a4d; --accent-text:#0e1220;
+    --ok:#4ade80; --ok-bg:#12301f; --bad:#f87171; --bad-bg:#3a1a1d;
+    --peek:#fbbf24; --peek-bg:#3a2d10; --code-bg:#0a0e1a; --code-text:#e2e8f0;
+    --shadow:none; color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+
+/* ---------- Top bar ---------- */
+.topbar{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar .wrap{height:var(--top-h);display:flex;align-items:center;gap:14px}
+.brand{font-weight:700;font-size:1.05rem;white-space:nowrap}
+.brand small{display:block;font-weight:500;color:var(--muted);font-size:.72rem;margin-top:-2px}
+.stats{margin-left:auto;display:flex;align-items:center;gap:14px;font-variant-numeric:tabular-nums}
+.stat{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}
+.stat b{font-size:1rem}.stat span{font-size:.7rem;color:var(--muted)}
+.bar{height:3px;background:var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+
+/* ---------- Buttons ---------- */
+.btn{border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:10px;font-weight:600;font-size:.9rem;transition:.15s}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn:focus-visible,.opt:focus-within,.nb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.08);color:var(--accent-text)}
+.btn.ghost{background:transparent;padding:6px 12px;font-size:.85rem}
+.btn[hidden]{display:none}
+
+/* ---------- Header / toolbar ---------- */
+.hero{padding:22px 0 8px}
+.hero h1{margin:0 0 4px;font-size:1.6rem}
+.hero p{margin:0;color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px;align-items:center}
+.mode{color:var(--muted);font-size:.88rem;margin-left:auto}
+
+/* ---------- Layout ---------- */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:20px;align-items:start;padding:12px 0 60px}
+aside.nav{position:sticky;top:calc(var(--top-h) + 14px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px 14px 14px;max-height:calc(100vh - var(--top-h) - 28px);overflow:auto}
+aside.nav summary{cursor:pointer;font-weight:700;padding:10px 0;list-style:none}
+aside.nav summary::-webkit-details-marker{display:none}
+aside.nav summary::after{content:"▾";float:right;color:var(--muted)}
+aside.nav details:not([open]) summary::after{content:"▸"}
+.navgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.nb{aspect-ratio:1;border:1px solid var(--line);background:var(--card);border-radius:8px;font-size:.82rem;font-weight:600;padding:0}
+.nb:hover{border-color:var(--accent)}
+.nb.done{background:var(--accent-2);border-color:var(--accent);color:var(--accent)}
+.nb.peek{box-shadow:inset 0 -3px 0 var(--peek)}
+.nb.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.nb.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.nb.skip{background:var(--peek-bg);border-color:var(--peek);color:var(--peek)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:12px;font-size:.74rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid var(--line)}
+.legend .l-done{background:var(--accent-2);border-color:var(--accent)}
+.legend .l-peek{background:var(--peek);border-color:var(--peek)}
+.legend .l-ok{background:var(--ok-bg);border-color:var(--ok)}
+.legend .l-bad{background:var(--bad-bg);border-color:var(--bad)}
+
+/* ---------- Result ---------- */
+.result{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:20px;margin-bottom:18px;scroll-margin-top:calc(var(--top-h) + 10px)}
+.result h2{margin:0 0 2px;font-size:1.25rem}
+.result .sub{color:var(--muted);margin:0 0 14px}
+.score{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.score .big{font-size:2.6rem;font-weight:800;color:var(--accent);line-height:1}
+.score .pct{font-size:1.1rem;font-weight:600}
+.cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:16px}
+.cell{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.cell b{display:block;font-size:1.3rem;font-variant-numeric:tabular-nums}
+.cell span{font-size:.78rem;color:var(--muted)}
+.cell.ok b{color:var(--ok)}.cell.bad b{color:var(--bad)}.cell.skip b{color:var(--peek)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.row .lbl{font-size:.85rem;color:var(--muted);margin-right:4px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 13px;font-size:.85rem;font-weight:600}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
+
+/* ---------- Question ---------- */
+.q{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 20px;margin-bottom:14px;scroll-margin-top:calc(var(--top-h) + 14px)}
+.q[hidden]{display:none}
+.q.flash{animation:flash 1s}
+@keyframes flash{0%,100%{box-shadow:var(--shadow)}30%{box-shadow:0 0 0 4px var(--accent-2),0 0 0 6px var(--accent)}}
+.q[data-status="ok"]{border-left-color:var(--ok)}
+.q[data-status="bad"]{border-left-color:var(--bad)}
+.q[data-status="skip"]{border-left-color:var(--peek)}
+.q-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.q-num{font-weight:800;color:var(--accent)}
+.q-orig{font-size:.78rem;color:var(--muted);background:var(--bg);border-radius:6px;padding:1px 8px}
+.q-badge{margin-left:auto;font-size:.8rem;font-weight:700}
+.q-badge.ok{color:var(--ok)}.q-badge.bad{color:var(--bad)}.q-badge.skip,.q-badge.peek{color:var(--peek)}
+.q-text{margin:0 0 10px;font-weight:600;font-size:1.04rem;white-space:pre-wrap}
+.q-code{margin:0 0 12px;background:var(--code-bg);color:var(--code-text);padding:12px 14px;border-radius:10px;overflow-x:auto;font:.9rem/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.q-code code{font:inherit}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;transition:.12s;background:var(--card)}
+.opt:hover{border-color:var(--accent);background:var(--accent-2)}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt .letter{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:.85rem;color:var(--muted)}
+.opt .txt{padding-top:2px;overflow-wrap:anywhere;font-family:inherit}
+.opt.selected{border-color:var(--accent);background:var(--accent-2)}
+.opt.selected .letter{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
+.opt.correct{border-color:var(--ok);background:var(--ok-bg)}
+.opt.correct .letter{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt.wrong .letter{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.locked{cursor:default}
+.opt.locked:hover:not(.correct):not(.wrong):not(.selected){border-color:var(--line);background:var(--card)}
+.q-actions{margin-top:12px}
+.exp{margin-top:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:12px 14px}
+.exp[hidden]{display:none}
+.exp .verdict{font-weight:700;margin-bottom:4px}
+.q[data-status="ok"] .verdict{color:var(--ok)}
+.q[data-status="bad"] .verdict{color:var(--bad)}
+.exp .you{font-size:.9rem;margin-bottom:6px;color:var(--muted)}
+.exp .body{overflow-wrap:anywhere}
+
+.submit-row{display:flex;justify-content:center;padding:10px 0 0}
+.submit-row .btn{padding:12px 34px;font-size:1rem}
+
+dialog{border:none;border-radius:14px;padding:22px;max-width:min(420px,92vw);background:var(--card);color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,14,30,.55)}
+dialog p{margin:0 0 16px}
+dialog .row{justify-content:flex-end;margin:0}
+footer{color:var(--muted);text-align:center;font-size:.82rem;padding:0 16px 40px}
+
+/* ---------- Responsive ---------- */
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr}
+  aside.nav{position:static;order:-1;max-height:none}
+  .navgrid{grid-template-columns:repeat(9,1fr)}
+  .brand small{display:none}
+  .mode{margin-left:0;width:100%}
+}
+@media (max-width:520px){
+  :root{--top-h:58px}
+  .navgrid{grid-template-columns:repeat(6,1fr)}
+  .brand{font-size:.95rem}
+  .stats{gap:10px}
+  .q{padding:14px}
+  .hero h1{font-size:1.3rem}
+  .btn{padding:7px 11px}
+}
+@media print{
+  .topbar,.toolbar,aside.nav,.submit-row,.q-actions{display:none!important}
+  .layout{display:block}
+  .q{break-inside:avoid;box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">Trắc nghiệm PHP<small>PHP · MySQL · Session · Cookie</small></div>
+    <div class="stats" aria-live="polite">
+      <div class="stat"><b id="progText">0/0</b><span>đã làm</span></div>
+      <div class="stat"><b id="timer">00:00</b><span>thời gian</span></div>
+      <button class="btn primary" id="submitTop" type="button">Nộp bài</button>
+    </div>
+  </div>
+  <div class="bar"><i id="progBar"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Ôn tập trắc nghiệm PHP</h1>
+    <p>Chọn đáp án cho từng câu, bấm <b>“Xem đáp án”</b> nếu muốn xem trước, cuối cùng <b>Nộp bài</b> để xem điểm và lời giải thích.</p>
+    <div class="toolbar">
+      <button class="btn" id="btnShuffle" type="button" title="Xáo trộn thứ tự các câu hỏi và làm lại">🔀 Đảo đề</button>
+      <button class="btn" id="btnOriginal" type="button" title="Quay về thứ tự câu gốc trong file">↕ Thứ tự gốc</button>
+      <button class="btn" id="btnRestart" type="button" title="Xóa bài đã chọn và làm lại">↺ Làm lại</button>
+      <button class="btn" id="btnFull" type="button" hidden>📋 Làm lại đủ bộ đề</button>
+      <button class="btn ghost" id="btnTheme" type="button" aria-label="Đổi giao diện sáng/tối">🌓 Giao diện</button>
+      <span class="mode" id="modeText"></span>
+    </div>
+  </section>
+
+  <div class="layout">
+    <section>
+      <div class="result" id="result" hidden tabindex="-1"></div>
+      <div id="list"></div>
+      <div class="submit-row"><button class="btn primary" id="submitBottom" type="button">Nộp bài</button></div>
+    </section>
+
+    <aside class="nav" id="navbox">
+      <details id="navdet" open>
+        <summary>Danh sách câu hỏi</summary>
+        <div class="navgrid" id="navgrid"></div>
+        <div class="legend" id="legend"></div>
+      </details>
+    </aside>
+  </div>
+</main>
+
+<footer>Tiến độ làm bài được lưu tự động trong trình duyệt của bạn.</footer>
+
+<dialog id="dlg">
+  <form method="dialog">
+    <p id="dlgMsg"></p>
+    <div class="row">
+      <button class="btn" value="cancel">Hủy</button>
+      <button class="btn primary" value="ok" id="dlgOk">Đồng ý</button>
+    </div>
+  </form>
+</dialog>
+
+<script id="data" type="application/json">[{"id":1,"q":"PHP là viết tắt của cụm từ nào?","code":"","opts":{"A":"Personal Home Page","B":"PHP: Hypertext Preprocessor","C":"Programming Hypertext Processor","D":"Personal Hypertext Programming"},"ans":"B","exp":"PHP là từ viết tắt đệ quy (recursive acronym) của \"PHP: Hypertext Preprocessor\". Ban đầu PHP có nghĩa là Personal Home Page (đáp án A), nhưng tên gọi chính thức hiện nay là B."},{"id":2,"q":"Thẻ nào được sử dụng để bắt đầu một đoạn mã PHP?","code":"","opts":{"A":"\u003cphp\u003e","B":"\u003cscript\u003e","C":"\u003c?php","D":"\u003c%php\u003e"},"ans":"C","exp":"Mã PHP được đặt trong cặp thẻ \u003c?php ... ?\u003e. Thẻ \u003cscript\u003e dùng cho JavaScript, \u003c% %\u003e là kiểu thẻ ASP."},{"id":3,"q":"Cách khai báo biến trong PHP nào sau đây đúng?","code":"","opts":{"A":"int name = \"An\";","B":"$name = \"An\";","C":"var name = \"An\";","D":"name := \"An\";"},"ans":"B","exp":"Biến trong PHP bắt đầu bằng ký hiệu $ và không cần khai báo kiểu dữ liệu. A là cú pháp C/Java, C là JavaScript, D là Go/Pascal."},{"id":4,"q":"Toán tử nào dùng để nối hai chuỗi trong PHP?","code":"","opts":{"A":"+","B":"\u0026","C":".","D":","},"ans":"C","exp":"Toán tử nối chuỗi trong PHP là dấu chấm (.), ví dụ: echo \"Xin \" . \"chào\";. Dấu + dùng để cộng số."},{"id":5,"q":"Hàm nào dùng để hiển thị dữ liệu ra màn hình trong PHP?","code":"","opts":{"A":"echo","B":"input","C":"read","D":"scan"},"ans":"A","exp":"echo (hoặc print) dùng để xuất dữ liệu ra trình duyệt. input, read, scan không phải hàm xuất dữ liệu của PHP."},{"id":6,"q":"Hàm nào trả về độ dài của một chuỗi trong PHP?","code":"","opts":{"A":"count()","B":"strlen()","C":"sizeof()","D":"length()"},"ans":"B","exp":"strlen() trả về số ký tự (byte) của chuỗi. count() và sizeof() dùng cho mảng; PHP không có hàm length()."},{"id":7,"q":"Kết quả của đoạn mã php sau là gì?","code":"$a = 10;\n$b = 5;\necho $a + $b;","opts":{"A":"5","B":"10","C":"15","D":"105"},"ans":"C","exp":"$a + $b = 10 + 5 = 15. Dấu + là phép cộng số học. Nếu muốn nối chuỗi \"105\" phải dùng dấu chấm (.)."},{"id":8,"q":"Cấu trúc nào được sử dụng để kiểm tra điều kiện trong PHP?","code":"","opts":{"A":"if...else","B":"switch...case","C":"if...elseif","D":"Cả A, B và C"},"ans":"D","exp":"PHP hỗ trợ cả if...else, if...elseif...else và switch...case để kiểm tra điều kiện, nên đáp án đúng là \"Cả A, B và C\"."},{"id":9,"q":"Hàm nào dùng để kiểm tra một biến có tồn tại hay không?","code":"","opts":{"A":"empty()","B":"isset()","C":"check()","D":"exist()"},"ans":"B","exp":"isset() trả về true nếu biến đã được khai báo và khác NULL. empty() kiểm tra biến rỗng (0, \"\", null, false...), còn check() và exist() không tồn tại trong PHP."},{"id":10,"q":"Phương thức nào được sử dụng để nhận dữ liệu gửi từ biểu mẫu HTML bằng GET?","code":"","opts":{"A":"$_POST","B":"$_REQUEST","C":"$_GET","D":"$_SESSION"},"ans":"C","exp":"Dữ liệu gửi bằng method GET được lấy qua biến siêu toàn cục $_GET. $_POST dùng cho POST, $_REQUEST gộp cả hai (và cookie), $_SESSION lưu phiên làm việc."},{"id":11,"q":"Trong HTML, thuộc tính nào xác định phương thức gửi dữ liệu của Form?","code":"","opts":{"A":"action","B":"method","C":"name","D":"target"},"ans":"B","exp":"Thuộc tính method của thẻ \u003cform\u003e quy định phương thức gửi (GET hoặc POST). action là địa chỉ trang xử lý, target xác định nơi mở kết quả."},{"id":12,"q":"Phương thức POST thường được sử dụng trong trường hợp nào?","code":"","opts":{"A":"Gửi dữ liệu đăng nhập","B":"Truyền dữ liệu tìm kiếm đơn giản qua URL","C":"Tạo liên kết giữa hai trang","D":"Chuyển hướng trang web"},"ans":"A","exp":"POST gửi dữ liệu trong phần thân (body) của request, không hiện trên URL, nên phù hợp với dữ liệu nhạy cảm như đăng nhập, đăng ký. B là đặc điểm của GET."},{"id":13,"q":"Để kiểm tra một Form được gửi bằng phương thức POST, sử dụng câu lệnh nào?","code":"","opts":{"A":"isset($_POST)","B":"isset($_GET)","C":"isset($_SESSION)","D":"isset($_SERVER)"},"ans":"A","exp":"isset($_POST) kiểm tra xem có dữ liệu POST được gửi lên hay không. (Ngoài ra còn có thể dùng $_SERVER['REQUEST_METHOD'] == 'POST', nhưng trong các đáp án thì A là phù hợp nhất.)"},{"id":14,"q":"Hàm nào giúp loại bỏ khoảng trắng ở đầu và cuối chuỗi?","code":"","opts":{"A":"strip_tags()","B":"trim()","C":"str_replace()","D":"explode()"},"ans":"B","exp":"trim() xóa khoảng trắng (và ký tự xuống dòng, tab) ở hai đầu chuỗi. strip_tags() xóa thẻ HTML, str_replace() thay thế chuỗi, explode() tách chuỗi thành mảng."},{"id":15,"q":"Hàm nào giúp chuyển các ký tự đặc biệt thành dạng HTML entities để hạn chế XSS khi hiển thị dữ liệu?","code":"","opts":{"A":"htmlspecialchars()","B":"strlen()","C":"strtolower()","D":"implode()"},"ans":"A","exp":"htmlspecialchars() chuyển các ký tự như \u003c \u003e \u0026 \" ' thành thực thể HTML (\u0026lt; \u0026gt;...), giúp ngăn mã script độc hại bị thực thi (tấn công XSS)."},{"id":16,"q":"Hàm nào được sử dụng để kết nối MySQL bằng MySQLi theo kiểu thủ tục?","code":"","opts":{"A":"mysqli_connect()","B":"mysql_open()","C":"db_connect()","D":"connect_mysql()"},"ans":"A","exp":"mysqli_connect() là hàm kết nối MySQL theo kiểu thủ tục của MySQLi (kiểu hướng đối tượng dùng new mysqli()). Các hàm còn lại không tồn tại."},{"id":17,"q":"Trong MySQL, câu lệnh nào dùng để tạo cơ sở dữ liệu?","code":"","opts":{"A":"CREATE TABLE","B":"CREATE DATABASE","C":"INSERT DATABASE","D":"NEW DATABASE"},"ans":"B","exp":"CREATE DATABASE tên_csdl; dùng để tạo CSDL. CREATE TABLE dùng để tạo bảng."},{"id":18,"q":"Câu lệnh SQL nào dùng để lấy tất cả dữ liệu từ bảng users?","code":"","opts":{"A":"GET * FROM users;","B":"SELECT ALL users;","C":"SELECT * FROM users;","D":"SHOW users;"},"ans":"C","exp":"Cú pháp truy vấn là SELECT cột FROM bảng. Dấu * nghĩa là lấy tất cả các cột."},{"id":19,"q":"Câu lệnh SQL nào dùng để thêm dữ liệu vào bảng?","code":"","opts":{"A":"UPDATE","B":"INSERT INTO","C":"ALTER","D":"DELETE"},"ans":"B","exp":"INSERT INTO bảng (cột...) VALUES (giá trị...) dùng để thêm bản ghi mới. UPDATE là sửa, ALTER là thay đổi cấu trúc bảng, DELETE là xóa."},{"id":20,"q":"Câu lệnh nào dùng để cập nhật thông tin của người dùng có id bằng 1?","code":"","opts":{"A":"UPDATE users SET name='An' WHERE id=1;","B":"INSERT users SET name='An';","C":"DELETE FROM users WHERE id=1;","D":"SELECT users WHERE id=1;"},"ans":"A","exp":"UPDATE ... SET ... WHERE dùng để cập nhật dữ liệu; mệnh đề WHERE id=1 giới hạn chỉ sửa người dùng có id = 1."},{"id":21,"q":"Câu lệnh nào dùng để xóa người dùng có id bằng 5?","code":"","opts":{"A":"REMOVE users WHERE id=5;","B":"DELETE FROM users WHERE id=5;","C":"DROP users WHERE id=5;","D":"CLEAR users WHERE id=5;"},"ans":"B","exp":"DELETE FROM bảng WHERE điều_kiện là cú pháp xóa bản ghi. DROP dùng để xóa cả bảng/CSDL; REMOVE và CLEAR không phải lệnh SQL."},{"id":22,"q":"Trong MySQL, khóa chính (PRIMARY KEY) có chức năng gì?","code":"","opts":{"A":"Cho phép dữ liệu bị trùng lặp","B":"Xác định duy nhất mỗi bản ghi","C":"Lưu trữ hình ảnh","D":"Tạo giao diện website"},"ans":"B","exp":"Khóa chính là cột (hoặc tập cột) có giá trị duy nhất và không được NULL, dùng để phân biệt từng bản ghi trong bảng."},{"id":23,"q":"Trong MySQLi, hàm nào thực thi câu lệnh SQL?","code":"","opts":{"A":"mysqli_query()","B":"mysqli_fetch_assoc()","C":"mysqli_close()","D":"mysqli_num_rows()"},"ans":"A","exp":"mysqli_query($conn, $sql) gửi và thực thi câu lệnh SQL. fetch_assoc lấy dữ liệu, close đóng kết nối, num_rows đếm số dòng."},{"id":24,"q":"Hàm nào dùng để lấy một dòng dữ liệu dưới dạng mảng kết hợp trong MySQLi?","code":"","opts":{"A":"mysqli_fetch_array()","B":"mysqli_fetch_assoc()","C":"mysqli_query()","D":"mysqli_connect()"},"ans":"B","exp":"mysqli_fetch_assoc() trả về một dòng kết quả dưới dạng mảng kết hợp (key là tên cột). mysqli_fetch_array() mặc định trả về cả chỉ số số và tên cột (MYSQLI_BOTH)."},{"id":25,"q":"Hàm nào dùng để đếm số dòng kết quả truy vấn SELECT trong MySQLi?","code":"","opts":{"A":"mysqli_count()","B":"mysqli_num_rows()","C":"mysqli_affected_rows()","D":"mysqli_rows()"},"ans":"B","exp":"mysqli_num_rows($result) trả về số dòng của kết quả SELECT. mysqli_affected_rows() dùng cho INSERT/UPDATE/DELETE."},{"id":26,"q":"Tại sao nên sử dụng Prepared Statements khi truy vấn MySQL?","code":"","opts":{"A":"Làm giao diện đẹp hơn","B":"Giảm nguy cơ SQL Injection","C":"Tăng dung lượng cơ sở dữ liệu","D":"Tự động tạo bảng"},"ans":"B","exp":"Prepared Statement tách câu lệnh SQL khỏi dữ liệu đầu vào (dùng tham số ?), nên dữ liệu người dùng không thể làm thay đổi cấu trúc câu lệnh, giúp chống SQL Injection."},{"id":27,"q":"Session trong PHP được sử dụng để làm gì?","code":"","opts":{"A":"Lưu trữ dữ liệu phiên làm việc của người dùng","B":"Tạo bảng trong MySQL","C":"Thiết kế giao diện","D":"Tạo tệp CSS"},"ans":"A","exp":"Session lưu thông tin của người dùng trên máy chủ trong suốt phiên làm việc (ví dụ trạng thái đăng nhập, giỏ hàng) và dùng được ở nhiều trang."},{"id":28,"q":"Hàm nào dùng để bắt đầu hoặc tiếp tục một Session trong PHP?","code":"","opts":{"A":"start_session()","B":"session_start()","C":"begin_session()","D":"session_begin()"},"ans":"B","exp":"session_start() khởi tạo session mới hoặc tiếp tục session đang có. Các tên còn lại không tồn tại trong PHP."},{"id":29,"q":"Biến toàn cục nào được dùng để lưu trữ dữ liệu Session?","code":"","opts":{"A":"$_GET","B":"$_POST","C":"$_SESSION","D":"$_COOKIE"},"ans":"C","exp":"$_SESSION là biến siêu toàn cục (superglobal) lưu dữ liệu session. $_COOKIE chứa dữ liệu cookie."},{"id":30,"q":"Để lưu tên người dùng vào Session, câu lệnh nào đúng?","code":"","opts":{"A":"$_SESSION['username'] = 'admin';","B":"$_POST['username'] = 'admin';","C":"$_GET['username'] = 'admin';","D":"$SESSION['username'] = 'admin';"},"ans":"A","exp":"Phải dùng đúng tên biến $_SESSION (có dấu gạch dưới). D sai vì viết $SESSION, còn $_POST và $_GET dùng để nhận dữ liệu từ form."},{"id":31,"q":"Hàm nào dùng để xóa toàn bộ dữ liệu Session?","code":"","opts":{"A":"session_destroy()","B":"session_remove()","C":"session_delete()","D":"unset_session()"},"ans":"A","exp":"session_destroy() hủy toàn bộ dữ liệu của session hiện tại (thường dùng khi đăng xuất). Các hàm còn lại không tồn tại."},{"id":32,"q":"Để xóa một biến Session có tên username, sử dụng câu lệnh nào?","code":"","opts":{"A":"delete($_SESSION['username']);","B":"unset($_SESSION['username']);","C":"session_destroy('username');","D":"remove($_SESSION['username']);"},"ans":"B","exp":"unset() hủy một biến cụ thể, nên unset($_SESSION['username']) chỉ xóa biến username. session_destroy() không nhận tham số và xóa toàn bộ session."},{"id":33,"q":"Cookie trong PHP được lưu trữ ở đâu?","code":"","opts":{"A":"Trên máy chủ","B":"Trong cơ sở dữ liệu MySQL","C":"Trên trình duyệt của người dùng","D":"Trong tệp PHP"},"ans":"C","exp":"Cookie được lưu ở phía client (trình duyệt của người dùng), trái với Session lưu ở phía server."},{"id":34,"q":"Hàm nào dùng để tạo Cookie trong PHP?","code":"","opts":{"A":"create_cookie()","B":"setcookie()","C":"cookie_set()","D":"new_cookie()"},"ans":"B","exp":"setcookie(tên, giá trị, thời_gian_hết_hạn, ...) là hàm tạo cookie, phải được gọi trước khi có bất kỳ output HTML nào."},{"id":35,"q":"Trong một website bán hàng, sau khi người dùng đăng nhập thành công, muốn lưu mã người dùng để sử dụng ở các trang khác, nên sử dụng cách nào?","code":"","opts":{"A":"Lưu vào biến cục bộ","B":"Lưu vào $_SESSION","C":"Lưu vào $_GET","D":"Lưu vào biến JavaScript"},"ans":"B","exp":"$_SESSION giữ dữ liệu xuyên suốt nhiều trang và lưu an toàn trên server. Biến cục bộ mất khi script kết thúc; $_GET lộ trên URL và dễ bị sửa; biến JavaScript không chia sẻ được với PHP giữa các trang."},{"id":36,"q":"Hàm nào trong PHP dùng để kiểm tra một biến có phải là mảng hay không?","code":"","opts":{"A":"is_string()","B":"is_array()","C":"is_object()","D":"is_numeric()"},"ans":"B","exp":"is_array() trả về true nếu biến là mảng. is_string kiểm tra chuỗi, is_object kiểm tra đối tượng, is_numeric kiểm tra số."},{"id":37,"q":"Kết quả của đoạn mã PHP sau là gì?","code":"$a = [10, 20, 30];\necho count($a);","opts":{"A":"2","B":"3","C":"10","D":"60"},"ans":"B","exp":"count() trả về số phần tử của mảng. Mảng có 3 phần tử (10, 20, 30) nên kết quả là 3 (không phải tổng 60)."},{"id":38,"q":"Hàm nào dùng để chuyển chuỗi thành chữ thường trong PHP?","code":"","opts":{"A":"strtoupper()","B":"strtolower()","C":"ucfirst()","D":"ucwords()"},"ans":"B","exp":"strtolower() chuyển thành chữ thường. strtoupper() thành chữ hoa, ucfirst() viết hoa chữ cái đầu chuỗi, ucwords() viết hoa chữ cái đầu mỗi từ."},{"id":39,"q":"Trong PHP, từ khóa nào dùng để khai báo một hàm?","code":"","opts":{"A":"method","B":"function","C":"define","D":"func"},"ans":"B","exp":"Hàm được khai báo bằng từ khóa function, ví dụ: function tinhTong($a, $b) { return $a + $b; }. define() dùng để khai báo hằng số."},{"id":40,"q":"Trong SQL, từ khóa nào được sử dụng để sắp xếp dữ liệu theo thứ tự tăng dần?","code":"","opts":{"A":"GROUP BY","B":"ORDER BY ASC","C":"ORDER BY DESC","D":"SORT BY"},"ans":"B","exp":"ORDER BY ... ASC sắp xếp tăng dần (ASC cũng là mặc định). DESC là giảm dần, GROUP BY dùng để nhóm dữ liệu, SORT BY không có trong SQL chuẩn của MySQL."},{"id":41,"q":"Câu lệnh SQL nào dùng để tìm những sinh viên có điểm lớn hơn hoặc bằng 8? (Giả sử bảng sinhvien có cột diem.)","code":"","opts":{"A":"SELECT * FROM sinhvien WHERE diem \u003e= 8;","B":"SELECT sinhvien WHERE diem \u003e 8;","C":"GET * FROM sinhvien WHERE diem \u003e= 8;","D":"SELECT * FROM sinhvien HAVING diem = 8;"},"ans":"A","exp":"Câu A đúng cú pháp và đúng điều kiện \u003e= 8. B thiếu FROM và dùng \u003e (không gồm 8). C dùng GET (không phải lệnh SQL). D dùng = 8 (chỉ lấy đúng điểm 8) và HAVING không phù hợp ở đây."},{"id":42,"q":"Trong MySQL, từ khóa LIMIT 5 có ý nghĩa gì?","code":"","opts":{"A":"Xóa 5 bản ghi","B":"Lấy tối đa 5 bản ghi","C":"Cập nhật 5 bản ghi","D":"Tạo 5 bảng"},"ans":"B","exp":"LIMIT 5 giới hạn kết quả trả về tối đa 5 bản ghi, thường dùng để phân trang hoặc lấy top N."},{"id":43,"q":"Khi sử dụng $_SESSION trong PHP, cần gọi hàm nào trước khi thao tác với Session?","code":"","opts":{"A":"session_start()","B":"session_create()","C":"session_open()","D":"session_begin()"},"ans":"A","exp":"Phải gọi session_start() ở đầu trang (trước mọi output) thì mới đọc/ghi được $_SESSION."},{"id":44,"q":"Vì sao cần sử dụng password_hash() khi lưu mật khẩu người dùng vào MySQL?","code":"","opts":{"A":"Để mật khẩu có thể đọc trực tiếp","B":"Để mã hóa hai chiều","C":"Để tạo giá trị băm mật khẩu an toàn","D":"Để tăng tốc độ truy vấn SQL"},"ans":"C","exp":"password_hash() tạo chuỗi băm một chiều (có salt tự động) nên không thể dịch ngược ra mật khẩu gốc, giúp bảo vệ mật khẩu nếu CSDL bị lộ. Đây là băm một chiều, không phải mã hóa hai chiều."},{"id":45,"q":"Khi xây dựng chức năng đăng nhập bằng PHP và MySQL, hàm nào được sử dụng để kiểm tra mật khẩu người dùng với mật khẩu đã được băm trong cơ sở dữ liệu?","code":"","opts":{"A":"password_hash()","B":"password_verify()","C":"md5()","D":"sha1()"},"ans":"B","exp":"password_verify($matKhauNhap, $hashTrongDB) so khớp mật khẩu nhập vào với chuỗi băm đã lưu. md5() và sha1() đã lỗi thời, không an toàn cho mật khẩu."}]</script>
+<script>
+(function(){
+'use strict';
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const BY = Object.fromEntries(DATA.map(q => [q.id, q]));
+const TOTAL = DATA.length;
+const KEY = 'php-quiz-v1';
+const THEME_KEY = 'php-quiz-theme';
+
+const $ = (s, r=document) => r.querySelector(s);
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const shuffleArr = a => { for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const fmtTime = s => { const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60, p=n=>String(n).padStart(2,'0'); return (h?h+':':'')+p(m)+':'+p(x); };
+
+/* ---------- State ---------- */
+function fresh(shuffle, ids){
+  const order = (ids || DATA.map(q => q.id)).slice();
+  if (shuffle) shuffleArr(order); else order.sort((a,b)=>a-b);
+  return { order, answers:{}, revealed:{}, submitted:false, elapsed:0, shuffled:shuffle, partial:order.length < TOTAL };
+}
+function load(){
+  try{
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && Array.isArray(s.order) && s.order.length && s.order.every(id => BY[id])) return s;
+  }catch(e){}
+  return null;
+}
+let S = load() || fresh(false);
+let filter = 'all';
+function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+const hasProgress = () => Object.keys(S.answers).length || Object.keys(S.revealed).some(k => S.revealed[k]);
+
+/* ---------- Dialog ---------- */
+function ask(msg, okLabel){
+  return new Promise(res => {
+    const d = $('#dlg'); $('#dlgMsg').textContent = msg; $('#dlgOk').textContent = okLabel || 'Đồng ý';
+    d.returnValue = '';
+    d.addEventListener('close', () => res(d.returnValue === 'ok'), { once:true });
+    d.showModal();
+  });
+}
+
+/* ---------- Build ---------- */
+function buildList(){
+  const list = $('#list'), nav = $('#navgrid');
+  list.replaceChildren(); nav.replaceChildren();
+  S.order.forEach((id, i) => {
+    const q = BY[id];
+    const card = el('article', 'q'); card.id = 'q-'+id; card.dataset.id = id;
+
+    const head = el('div', 'q-head');
+    head.append(el('span', 'q-num', 'Câu ' + (i+1)));
+    if (id !== i+1) head.append(el('span', 'q-orig', 'đề gốc: câu ' + id));
+    head.append(el('span', 'q-badge'));
+    card.append(head, el('p', 'q-text', q.q));
+
+    if (q.code){ const pre = el('pre', 'q-code'); pre.append(el('code', null, q.code)); card.append(pre); }
+
+    const opts = el('div', 'opts'); opts.setAttribute('role', 'radiogroup');
+    ['A','B','C','D'].forEach(L => {
+      const lab = el('label', 'opt'); lab.dataset.l = L;
+      const inp = document.createElement('input'); inp.type = 'radio'; inp.name = 'q'+id; inp.value = L;
+      inp.addEventListener('change', () => {
+        if (S.submitted) return;
+        S.answers[id] = L; persist();
+        updateQuestion(id); updateNavItem(id); updateProgress();
+      });
+      lab.append(inp, el('span', 'letter', L), el('span', 'txt', q.opts[L]));
+      opts.append(lab);
+    });
+    card.append(opts);
+
+    const act = el('div', 'q-actions');
+    const rb = el('button', 'btn ghost reveal'); rb.type = 'button';
+    rb.addEventListener('click', () => {
+      S.revealed[id] = !S.revealed[id]; persist();
+      updateQuestion(id); updateNavItem(id);
+    });
+    act.append(rb); card.append(act);
+
+    const exp = el('div', 'exp'); exp.hidden = true;
+    exp.append(el('div', 'verdict'), el('div', 'you'), el('div', 'body'));
+    card.append(exp);
+    list.append(card);
+
+    const nb = el('button', 'nb', String(i+1)); nb.type = 'button'; nb.dataset.id = id;
+    nb.setAttribute('aria-label', 'Đến câu ' + (i+1));
+    nb.addEventListener('click', () => {
+      card.scrollIntoView({ behavior:'smooth', block:'start' });
+      card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash');
+    });
+    nav.append(nb);
+  });
+}
+
+function statusOf(id){
+  const sel = S.answers[id];
+  return !sel ? 'skip' : (sel === BY[id].ans ? 'ok' : 'bad');
+}
+
+function updateQuestion(id){
+  const card = $('#q-'+id); if (!card) return;
+  const q = BY[id], sel = S.answers[id];
+  const show = S.submitted || !!S.revealed[id];
+
+  card.querySelectorAll('.opt').forEach(lab => {
+    const L = lab.dataset.l, inp = lab.firstChild;
+    inp.checked = sel === L; inp.disabled = S.submitted;
+    lab.classList.toggle('selected', sel === L);
+    lab.classList.toggle('correct', show && L === q.ans);
+    lab.classList.toggle('wrong', show && sel === L && L !== q.ans);
+    lab.classList.toggle('locked', S.submitted);
+  });
+
+  const btn = card.querySelector('.reveal');
+  btn.hidden = S.submitted;
+  btn.textContent = S.revealed[id] ? '🙈 Ẩn đáp án' : '👁 Xem đáp án';
+  btn.setAttribute('aria-expanded', String(!!S.revealed[id]));
+
+  const badge = card.querySelector('.q-badge');
+  badge.className = 'q-badge';
+  if (S.submitted){
+    const st = statusOf(id);
+    card.dataset.status = st;
+    badge.classList.add(st);
+    badge.textContent = (st === 'ok' ? '✓ Đúng' : st === 'bad' ? '✗ Sai' : '– Chưa trả lời') + (S.revealed[id] ? ' · đã xem đáp án trước' : '');
+  } else {
+    card.dataset.status = '';
+    if (S.revealed[id]){ badge.classList.add('peek'); badge.textContent = '👁 Đã xem đáp án'; }
+    else badge.textContent = '';
+  }
+
+  const exp = card.querySelector('.exp');
+  exp.hidden = !show;
+  if (show){
+    exp.querySelector('.verdict').textContent = 'Đáp án đúng: ' + q.ans + '. ' + q.opts[q.ans];
+    const you = exp.querySelector('.you');
+    if (S.submitted){
+      you.hidden = false;
+      you.textContent = sel ? ('Bạn đã chọn: ' + sel + '. ' + q.opts[sel]) : 'Bạn chưa trả lời câu này.';
+    } else { you.hidden = true; }
+    const body = exp.querySelector('.body');
+    body.replaceChildren(el('b', null, 'Giải thích: '), document.createTextNode(q.exp));
+  }
+}
+
+function updateNavItem(id){
+  const nb = $('#navgrid .nb[data-id="'+id+'"]'); if (!nb) return;
+  nb.className = 'nb';
+  if (S.submitted) nb.classList.add(statusOf(id));
+  else {
+    if (S.answers[id]) nb.classList.add('done');
+    if (S.revealed[id]) nb.classList.add('peek');
+  }
+}
+
+function updateProgress(){
+  const n = S.order.filter(id => S.answers[id]).length;
+  $('#progText').textContent = n + '/' + S.order.length;
+  $('#progBar').style.width = (S.order.length ? n / S.order.length * 100 : 0) + '%';
+}
+
+function updateLegend(){
+  const lg = $('#legend'); lg.replaceChildren();
+  const items = S.submitted
+    ? [['l-ok','Đúng'],['l-bad','Sai'],['l-peek','Bỏ trống']]
+    : [['l-done','Đã chọn'],['l-peek','Đã xem đáp án']];
+  items.forEach(([c,t]) => { const s = el('span'); const i = el('i', c); s.append(i, document.createTextNode(t)); lg.append(s); });
+}
+
+function updateMode(){
+  const n = S.order.length;
+  let t = n + ' câu · ' + (S.shuffled ? 'đã đảo đề' : 'thứ tự gốc');
+  if (S.partial) t = 'Ôn lại ' + n + ' câu · ' + (S.shuffled ? 'đã đảo đề' : 'thứ tự gốc');
+  $('#modeText').textContent = t;
+  $('#btnFull').hidden = !S.partial;
+  const dis = S.submitted;
+  $('#submitTop').hidden = dis; $('#submitBottom').closest('.submit-row').hidden = dis;
+}
+
+function refreshAll(){
+  S.order.forEach(id => { updateQuestion(id); updateNavItem(id); });
+  updateProgress(); updateLegend(); updateMode(); renderResult(); applyFilter();
+  $('#timer').textContent = fmtTime(S.elapsed);
+}
+
+/* ---------- Result ---------- */
+function renderResult(){
+  const box = $('#result'); box.replaceChildren(); box.hidden = !S.submitted;
+  if (!S.submitted) return;
+  const n = S.order.length;
+  let ok=0, bad=0, skip=0, peeked=0;
+  S.order.forEach(id => { const st = statusOf(id); if (st==='ok') ok++; else if (st==='bad') bad++; else skip++; if (S.revealed[id]) peeked++; });
+  const pct = n ? Math.round(ok / n * 100) : 0;
+  const score10 = n ? (ok / n * 10).toFixed(2).replace(/\.?0+$/, '') : '0';
+  const msg = pct>=90 ? 'Xuất sắc! 🎉' : pct>=80 ? 'Giỏi lắm! 👏' : pct>=65 ? 'Khá tốt, cố thêm chút nữa nhé.' : pct>=50 ? 'Đạt yêu cầu, nên ôn lại các câu sai.' : 'Cần ôn thêm — xem kỹ lời giải thích bên dưới nhé.';
+
+  box.append(el('h2', null, 'Kết quả bài làm'), el('p', 'sub', msg));
+  const sc = el('div', 'score');
+  sc.append(el('span', 'big', ok + '/' + n), el('span', 'pct', pct + '% · ' + score10 + '/10 điểm'));
+  box.append(sc);
+
+  const cells = el('div', 'cells');
+  [['ok', ok, 'Câu đúng'], ['bad', bad, 'Câu sai'], ['skip', skip, 'Bỏ trống'], ['', fmtTime(S.elapsed), 'Thời gian làm bài'], ['', peeked, 'Câu đã xem đáp án trước']]
+    .forEach(([c, v, l]) => { const d = el('div', 'cell ' + c); d.append(el('b', null, String(v)), el('span', null, l)); cells.append(d); });
+  box.append(cells);
+
+  const fr = el('div', 'row'); fr.append(el('span', 'lbl', 'Lọc câu:'));
+  [['all','Tất cả ('+n+')'],['bad','Câu sai ('+bad+')'],['skip','Bỏ trống ('+skip+')'],['ok','Câu đúng ('+ok+')']].forEach(([f,t]) => {
+    const b = el('button', 'chip' + (filter===f ? ' on' : ''), t); b.type = 'button'; b.dataset.f = f;
+    b.addEventListener('click', () => { filter = f; renderResult(); applyFilter(); });
+    fr.append(b);
+  });
+  box.append(fr);
+
+  const ar = el('div', 'row');
+  const mk = (t, cls, fn) => { const b = el('button', 'btn ' + cls, t); b.type = 'button'; b.addEventListener('click', fn); ar.append(b); };
+  if (bad + skip > 0) mk('🎯 Luyện lại câu sai & bỏ trống (' + (bad+skip) + ')', 'primary', () => {
+    const ids = S.order.filter(id => statusOf(id) !== 'ok'); startNew(fresh(S.shuffled, ids));
+  });
+  mk('↺ Làm lại', '', () => startNew(Object.assign(fresh(S.shuffled, S.order), { order: S.order.slice(), shuffled: S.shuffled })));
+  mk('🔀 Đảo đề & làm lại', '', () => startNew(fresh(true, S.order)));
+  box.append(ar);
+}
+
+function applyFilter(){
+  S.order.forEach(id => {
+    const card = $('#q-'+id); if (!card) return;
+    card.hidden = S.submitted && filter !== 'all' && statusOf(id) !== filter;
+  });
+}
+
+/* ---------- Actions ---------- */
+function startNew(state){
+  S = state; filter = 'all'; persist(); buildList(); refreshAll();
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+async function guard(msg, fn){
+  if (!S.submitted && hasProgress()){
+    if (!(await ask(msg, 'Đồng ý'))) return;
+  }
+  fn();
+}
+async function submit(){
+  const left = S.order.filter(id => !S.answers[id]).length;
+  if (left > 0 && !(await ask('Bạn còn ' + left + ' câu chưa trả lời. Vẫn nộp bài?', 'Nộp bài'))) return;
+  S.submitted = true; filter = 'all'; persist(); refreshAll();
+  const r = $('#result'); r.scrollIntoView({ behavior:'smooth', block:'start' }); r.focus({ preventScroll:true });
+}
+
+$('#submitTop').addEventListener('click', submit);
+$('#submitBottom').addEventListener('click', submit);
+$('#btnShuffle').addEventListener('click', () => guard('Đảo đề sẽ xóa các câu bạn đã chọn và làm lại từ đầu. Tiếp tục?', () => startNew(fresh(true, S.partial ? S.order : null))));
+$('#btnOriginal').addEventListener('click', () => guard('Quay về thứ tự gốc sẽ xóa các câu bạn đã chọn. Tiếp tục?', () => startNew(fresh(false, S.partial ? S.order : null))));
+$('#btnRestart').addEventListener('click', () => guard('Xóa toàn bộ câu đã chọn và làm lại từ đầu?', () => {
+  const n = fresh(S.shuffled, S.order); n.order = S.order.slice(); startNew(n);
+}));
+$('#btnFull').addEventListener('click', () => guard('Quay lại làm đủ ' + TOTAL + ' câu và xóa bài hiện tại?', () => startNew(fresh(S.shuffled))));
+
+/* theme */
+function applyTheme(t){ if (t) document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme'); }
+try{ applyTheme(localStorage.getItem(THEME_KEY)); }catch(e){}
+$('#btnTheme').addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme') ||
+    (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  applyTheme(next); try{ localStorage.setItem(THEME_KEY, next); }catch(e){}
+});
+
+/* timer */
+setInterval(() => {
+  if (S.submitted || document.visibilityState !== 'visible') return;
+  S.elapsed++; $('#timer').textContent = fmtTime(S.elapsed);
+  if (S.elapsed % 5 === 0) persist();
+}, 1000);
+window.addEventListener('pagehide', persist);
+
+/* mobile: collapse the question list by default */
+if (matchMedia('(max-width:860px)').matches) $('#navdet').removeAttribute('open');
+
+buildList(); refreshAll();
+})();
+</script>
+</body>
+</html>
